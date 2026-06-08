@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Book Appointment | Another Phaze Salon of Beauty</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --berry:    #810B38;
+  --cream:    #F1E2D1;
+  --sand:     #DCC3AA;
+  --burgundy: #541A1A;
+  --white:    #FFFFFF;
+  --text:     #2a0d0d;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Jost', sans-serif; background: var(--cream); color: var(--text); min-height: 100vh; }
+
+/* NAV */
+nav {
+  background: var(--burgundy); padding: 0 5%; height: 66px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.nav-logo { font-family: 'Cormorant Garamond', serif; font-size: 1.2rem; color: var(--cream); font-weight: 600; }
+.nav-logo span { display: block; font-size: 0.6rem; font-family: 'Jost', sans-serif; letter-spacing: 0.25em; text-transform: uppercase; color: var(--sand); font-weight: 300; }
+.nav-back { font-size: 0.75rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--sand); text-decoration: none; display: flex; align-items: center; gap: 8px; transition: color 0.3s; }
+.nav-back:hover { color: var(--cream); }
+
+/* LAYOUT */
+.booking-layout { display: grid; grid-template-columns: 340px 1fr; min-height: calc(100vh - 66px); }
+
+/* SIDEBAR */
+.sidebar {
+  background: var(--burgundy); color: var(--cream); padding: 3rem 2.5rem;
+  position: sticky; top: 0; height: calc(100vh - 66px); overflow-y: auto;
+}
+.sidebar-title { font-family: 'Cormorant Garamond', serif; font-size: 1.8rem; font-weight: 300; font-style: italic; margin-bottom: 0.3rem; }
+.sidebar-sub { font-size: 0.72rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--sand); margin-bottom: 2.5rem; }
+.steps { display: flex; flex-direction: column; gap: 0; margin-bottom: 3rem; }
+.step-line {
+  display: flex; align-items: flex-start; gap: 1rem; padding-bottom: 1.8rem; position: relative;
+}
+.step-line::after {
+  content: ''; position: absolute; left: 16px; top: 34px; width: 1px;
+  height: calc(100% - 34px); background: rgba(241,226,209,0.15);
+}
+.step-line:last-child::after { display: none; }
+.step-num {
+  width: 32px; height: 32px; border-radius: 50%; border: 1px solid rgba(241,226,209,0.3);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.75rem; color: rgba(241,226,209,0.4); flex-shrink: 0;
+  transition: all 0.3s; position: relative; z-index: 1; background: var(--burgundy);
+}
+.step-line.active .step-num { background: var(--berry); border-color: var(--berry); color: var(--cream); }
+.step-line.done .step-num { background: rgba(241,226,209,0.15); border-color: rgba(241,226,209,0.4); color: var(--cream); }
+.step-info { padding-top: 6px; }
+.step-label { font-size: 0.7rem; letter-spacing: 0.15em; text-transform: uppercase; color: rgba(241,226,209,0.45); transition: color 0.3s; }
+.step-line.active .step-label, .step-line.done .step-label { color: var(--sand); }
+.step-value { font-size: 0.9rem; color: rgba(241,226,209,0.7); margin-top: 0.2rem; font-weight: 300; }
+.step-line.active .step-value { color: var(--cream); }
+
+.sidebar-summary { background: rgba(241,226,209,0.07); padding: 1.5rem; border: 1px solid rgba(241,226,209,0.1); }
+.sidebar-summary h4 { font-size: 0.68rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--sand); margin-bottom: 1rem; }
+.summary-row { display: flex; justify-content: space-between; font-size: 0.85rem; font-weight: 300; color: rgba(241,226,209,0.7); margin-bottom: 0.7rem; }
+.summary-row.total { border-top: 1px solid rgba(241,226,209,0.15); padding-top: 0.7rem; color: var(--cream); font-weight: 500; }
+
+/* MAIN */
+.booking-main { padding: 3.5rem 4rem; max-width: 700px; }
+.step-header { margin-bottom: 2.5rem; }
+.step-header .tag { font-size: 0.68rem; letter-spacing: 0.25em; text-transform: uppercase; color: var(--berry); margin-bottom: 0.6rem; }
+.step-header h2 { font-family: 'Cormorant Garamond', serif; font-size: 2.4rem; font-weight: 300; color: var(--burgundy); line-height: 1.1; }
+.step-header h2 em { font-style: italic; }
+
+/* PANELS */
+.panel { display: none; animation: slideIn 0.35s ease; }
+.panel.active { display: block; }
+@keyframes slideIn { from { opacity: 0; transform: translateX(16px); } to { opacity: 1; transform: translateX(0); } }
+
+/* SERVICE CARDS */
+.service-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.service-card {
+  border: 1.5px solid rgba(220,195,170,0.5); padding: 1.5rem;
+  cursor: pointer; transition: all 0.25s; position: relative; background: var(--white);
+}
+.service-card:hover { border-color: var(--berry); }
+.service-card.selected { border-color: var(--berry); background: rgba(129,11,56,0.04); }
+.service-card.selected::after {
+  content: '✓'; position: absolute; top: 12px; right: 14px;
+  width: 22px; height: 22px; border-radius: 50%; background: var(--berry);
+  color: var(--cream); font-size: 0.7rem; display: flex; align-items: center; justify-content: center;
+  display: flex;
+}
+.service-card h3 { font-family: 'Cormorant Garamond', serif; font-size: 1.15rem; font-weight: 400; color: var(--burgundy); margin-bottom: 0.3rem; }
+.service-card p { font-size: 0.78rem; color: #888; font-weight: 300; line-height: 1.5; margin-bottom: 0.8rem; }
+.service-meta { display: flex; justify-content: space-between; align-items: center; }
+.service-price { font-size: 0.95rem; font-weight: 600; color: var(--berry); }
+.service-duration { font-size: 0.72rem; color: #aaa; letter-spacing: 0.08em; }
+
+/* STYLIST CARDS */
+.stylist-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+.stylist-card {
+  border: 1.5px solid rgba(220,195,170,0.5); padding: 1.5rem 1rem; text-align: center;
+  cursor: pointer; transition: all 0.25s; background: var(--white); position: relative;
+}
+.stylist-card:hover { border-color: var(--berry); }
+.stylist-card.selected { border-color: var(--berry); background: rgba(129,11,56,0.04); }
+.stylist-card.selected::after {
+  content: '✓'; position: absolute; top: 10px; right: 12px;
+  width: 20px; height: 20px; border-radius: 50%; background: var(--berry);
+  color: var(--cream); font-size: 0.65rem; display: flex; align-items: center; justify-content: center;
+}
+.stylist-avatar { width: 68px; height: 68px; border-radius: 50%; object-fit: cover; margin: 0 auto 0.8rem; border: 2px solid var(--sand); }
+.stylist-card h3 { font-size: 0.9rem; font-weight: 600; color: var(--burgundy); margin-bottom: 0.2rem; }
+.stylist-card span { font-size: 0.72rem; color: var(--berry); letter-spacing: 0.08em; }
+
+/* DATE PICKER */
+.calendar-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.2rem; }
+.cal-btn { background: none; border: 1px solid var(--sand); padding: 6px 14px; cursor: pointer; font-family: 'Jost', sans-serif; font-size: 0.8rem; color: var(--burgundy); transition: all 0.3s; }
+.cal-btn:hover { background: var(--berry); border-color: var(--berry); color: var(--cream); }
+.cal-month { font-family: 'Cormorant Garamond', serif; font-size: 1.2rem; font-weight: 400; color: var(--burgundy); }
+.calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-bottom: 2rem; }
+.cal-header { text-align: center; font-size: 0.65rem; letter-spacing: 0.15em; text-transform: uppercase; color: #aaa; padding: 8px 0; }
+.cal-day {
+  aspect-ratio: 1; display: flex; align-items: center; justify-content: center;
+  font-size: 0.85rem; cursor: pointer; transition: all 0.2s; color: var(--text);
+  border-radius: 50%;
+}
+.cal-day:hover:not(.disabled):not(.past) { background: var(--sand); }
+.cal-day.selected { background: var(--berry); color: var(--cream); }
+.cal-day.today { font-weight: 600; color: var(--berry); }
+.cal-day.disabled, .cal-day.past { color: #ccc; cursor: default; }
+.cal-day.empty { cursor: default; }
+
+.time-slots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.6rem; }
+.time-slot {
+  border: 1px solid rgba(220,195,170,0.6); padding: 10px;
+  text-align: center; font-size: 0.82rem; cursor: pointer; transition: all 0.25s;
+  color: var(--text); background: var(--white);
+}
+.time-slot:hover:not(.taken) { border-color: var(--berry); color: var(--berry); }
+.time-slot.selected { background: var(--berry); border-color: var(--berry); color: var(--cream); }
+.time-slot.taken { color: #ccc; cursor: default; border-color: rgba(220,195,170,0.3); text-decoration: line-through; }
+.time-section-label { font-size: 0.68rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--berry); margin: 1.5rem 0 0.7rem; grid-column: 1/-1; }
+
+/* FORM */
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.form-field { display: flex; flex-direction: column; gap: 0.4rem; margin-bottom: 1.2rem; }
+.form-field label { font-size: 0.68rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--berry); font-weight: 600; }
+.form-field input, .form-field textarea, .form-field select {
+  border: none; border-bottom: 1.5px solid rgba(84,26,26,0.2);
+  background: transparent; padding: 10px 0; font-family: 'Jost', sans-serif;
+  font-size: 0.9rem; color: var(--text); outline: none; transition: border-color 0.3s; width: 100%;
+}
+.form-field input:focus, .form-field textarea:focus { border-color: var(--berry); }
+.form-field textarea { resize: none; height: 80px; }
+.form-full { grid-column: 1/-1; }
+
+/* BUTTONS */
+.btn-row { display: flex; gap: 1rem; margin-top: 2.5rem; }
+.btn-next {
+  background: var(--berry); color: var(--cream); border: 1px solid var(--berry);
+  padding: 14px 36px; font-size: 0.8rem; letter-spacing: 0.18em; text-transform: uppercase;
+  font-family: 'Jost', sans-serif; cursor: pointer; transition: all 0.3s;
+}
+.btn-next:hover { background: var(--burgundy); border-color: var(--burgundy); }
+.btn-back-step {
+  background: transparent; color: var(--burgundy); border: 1px solid var(--sand);
+  padding: 14px 28px; font-size: 0.8rem; letter-spacing: 0.18em; text-transform: uppercase;
+  font-family: 'Jost', sans-serif; cursor: pointer; transition: all 0.3s;
+}
+.btn-back-step:hover { border-color: var(--burgundy); }
+
+/* CONFIRMATION */
+.confirmation { text-align: center; padding: 3rem 0; }
+.confirm-icon { width: 80px; height: 80px; border-radius: 50%; background: var(--berry); display: flex; align-items: center; justify-content: center; margin: 0 auto 2rem; font-size: 2rem; color: var(--cream); }
+.confirmation h2 { font-family: 'Cormorant Garamond', serif; font-size: 2.5rem; font-weight: 300; color: var(--burgundy); margin-bottom: 0.8rem; }
+.confirmation p { font-size: 0.95rem; color: #888; font-weight: 300; max-width: 420px; margin: 0 auto 2.5rem; line-height: 1.7; }
+.confirm-card { background: var(--white); border: 1px solid rgba(220,195,170,0.5); padding: 2rem; max-width: 420px; margin: 0 auto 2.5rem; text-align: left; }
+.confirm-row { display: flex; justify-content: space-between; padding: 0.6rem 0; border-bottom: 1px solid rgba(220,195,170,0.3); font-size: 0.88rem; }
+.confirm-row:last-child { border-bottom: none; }
+.confirm-row span:first-child { color: #888; font-weight: 300; }
+.confirm-row span:last-child { color: var(--burgundy); font-weight: 500; }
+
+@media (max-width: 900px) {
+  .booking-layout { grid-template-columns: 1fr; }
+  .sidebar { position: static; height: auto; }
+  .booking-main { padding: 2.5rem 1.5rem; }
+  .service-cards, .stylist-cards { grid-template-columns: 1fr 1fr; }
+  .time-slots { grid-template-columns: repeat(3,1fr); }
+  .form-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+  .service-cards { grid-template-columns: 1fr; }
+  .stylist-cards { grid-template-columns: repeat(2,1fr); }
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">Another Phaze <span>Salon of Beauty</span></div>
+  <a href="index.html" class="nav-back">← Back to Website</a>
+</nav>
+
+<div class="booking-layout">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <p class="sidebar-sub">Book Your Visit</p>
+    <h2 class="sidebar-title">Appointment<br/>Booking</h2>
+    <div class="steps">
+      <div class="step-line active" id="step-ind-1">
+        <div class="step-num">1</div>
+        <div class="step-info">
+          <div class="step-label">Service</div>
+          <div class="step-value" id="sv-service">Choose your service</div>
+        </div>
+      </div>
+      <div class="step-line" id="step-ind-2">
+        <div class="step-num">2</div>
+        <div class="step-info">
+          <div class="step-label">Stylist</div>
+          <div class="step-value" id="sv-stylist">Select a stylist</div>
+        </div>
+      </div>
+      <div class="step-line" id="step-ind-3">
+        <div class="step-num">3</div>
+        <div class="step-info">
+          <div class="step-label">Date &amp; Time</div>
+          <div class="step-value" id="sv-datetime">Pick a slot</div>
+        </div>
+      </div>
+      <div class="step-line" id="step-ind-4">
+        <div class="step-num">4</div>
+        <div class="step-info">
+          <div class="step-label">Your Details</div>
+          <div class="step-value" id="sv-details">Enter your info</div>
+        </div>
+      </div>
+    </div>
+    <div class="sidebar-summary" id="summaryBox" style="display:none">
+      <h4>Booking Summary</h4>
+      <div class="summary-row"><span>Service</span><span id="sum-service">—</span></div>
+      <div class="summary-row"><span>Stylist</span><span id="sum-stylist">—</span></div>
+      <div class="summary-row"><span>Date</span><span id="sum-date">—</span></div>
+      <div class="summary-row"><span>Time</span><span id="sum-time">—</span></div>
+      <div class="summary-row total"><span>Total</span><span id="sum-price">—</span></div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="booking-main">
+
+    <!-- STEP 1: SERVICE -->
+    <div class="panel active" id="panel-1">
+      <div class="step-header">
+        <p class="tag">Step 1 of 4</p>
+        <h2>Choose Your <em>Service</em></h2>
+      </div>
+      <div class="service-cards">
+        <div class="service-card" data-service="Hair Coloring / Balayage" data-price="120" onclick="selectService(this)">
+          <h3>Hair Coloring / Balayage</h3>
+          <p>Full color, balayage, highlights, ombre — customized to your vision.</p>
+          <div class="service-meta"><span class="service-price">From $120</span><span class="service-duration">90–150 min</span></div>
+        </div>
+        <div class="service-card" data-service="Haircut & Styling" data-price="65" onclick="selectService(this)">
+          <h3>Haircut &amp; Styling</h3>
+          <p>Precision cuts, blow-outs, and styling for all hair textures.</p>
+          <div class="service-meta"><span class="service-price">From $65</span><span class="service-duration">45–60 min</span></div>
+        </div>
+        <div class="service-card" data-service="Hair Extensions" data-price="250" onclick="selectService(this)">
+          <h3>Hair Extensions</h3>
+          <p>Premium extensions for added length and volume. Seamless results.</p>
+          <div class="service-meta"><span class="service-price">From $250</span><span class="service-duration">2–3 hrs</span></div>
+        </div>
+        <div class="service-card" data-service="Head Spa" data-price="85" onclick="selectService(this)">
+          <h3>Head Spa</h3>
+          <p>Deeply relaxing scalp treatment with massage and conditioning.</p>
+          <div class="service-meta"><span class="service-price">From $85</span><span class="service-duration">60 min</span></div>
+        </div>
+        <div class="service-card" data-service="Facial / Skincare" data-price="90" onclick="selectService(this)">
+          <h3>Facial / Skincare</h3>
+          <p>Custom facials, peels, and waxing for radiant, healthy skin.</p>
+          <div class="service-meta"><span class="service-price">From $90</span><span class="service-duration">60–75 min</span></div>
+        </div>
+        <div class="service-card" data-service="Bridal Package" data-price="350" onclick="selectService(this)">
+          <h3>Bridal Package</h3>
+          <p>Complete bridal hair &amp; beauty for your most important day.</p>
+          <div class="service-meta"><span class="service-price">From $350</span><span class="service-duration">3–4 hrs</span></div>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn-next" onclick="goToStep(2)">Continue →</button>
+      </div>
+    </div>
+
+    <!-- STEP 2: STYLIST -->
+    <div class="panel" id="panel-2">
+      <div class="step-header">
+        <p class="tag">Step 2 of 4</p>
+        <h2>Select Your <em>Stylist</em></h2>
+      </div>
+      <div class="stylist-cards">
+        <div class="stylist-card" data-stylist="No Preference" onclick="selectStylist(this)">
+          <div style="width:68px;height:68px;border-radius:50%;background:var(--sand);display:flex;align-items:center;justify-content:center;margin:0 auto 0.8rem;font-size:1.4rem;color:var(--burgundy)">★</div>
+          <h3>No Preference</h3>
+          <span>Any available</span>
+        </div>
+        <div class="stylist-card" data-stylist="Aisha Johnson" onclick="selectStylist(this)">
+          <img class="stylist-avatar" src="https://images.unsplash.com/photo-1580618672591-eb180b1a973f?w=160&q=80" alt="Aisha"/>
+          <h3>Aisha Johnson</h3>
+          <span>Master Colorist</span>
+        </div>
+        <div class="stylist-card" data-stylist="Maria Santos" onclick="selectStylist(this)">
+          <img class="stylist-avatar" src="https://images.unsplash.com/photo-1494790108755-2616b612b47c?w=160&q=80" alt="Maria"/>
+          <h3>Maria Santos</h3>
+          <span>Senior Stylist</span>
+        </div>
+        <div class="stylist-card" data-stylist="Tanya Williams" onclick="selectStylist(this)">
+          <img class="stylist-avatar" src="https://images.unsplash.com/photo-1607746882042-944635dfe10e?w=160&q=80" alt="Tanya"/>
+          <h3>Tanya Williams</h3>
+          <span>Skincare Specialist</span>
+        </div>
+        <div class="stylist-card" data-stylist="Priya Patel" onclick="selectStylist(this)">
+          <img class="stylist-avatar" src="https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=160&q=80" alt="Priya"/>
+          <h3>Priya Patel</h3>
+          <span>Extensions Expert</span>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn-back-step" onclick="goToStep(1)">← Back</button>
+        <button class="btn-next" onclick="goToStep(3)">Continue →</button>
+      </div>
+    </div>
+
+    <!-- STEP 3: DATE & TIME -->
+    <div class="panel" id="panel-3">
+      <div class="step-header">
+        <p class="tag">Step 3 of 4</p>
+        <h2>Pick a <em>Date &amp; Time</em></h2>
+      </div>
+      <div class="calendar-nav">
+        <button class="cal-btn" onclick="changeMonth(-1)">‹ Prev</button>
+        <span class="cal-month" id="calMonthLabel"></span>
+        <button class="cal-btn" onclick="changeMonth(1)">Next ›</button>
+      </div>
+      <div class="calendar-grid" id="calGrid"></div>
+      <div id="timeSection" style="display:none">
+        <p style="font-size:0.72rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--berry);margin-bottom:1rem">Available Times</p>
+        <div class="time-slots" id="timeSlots"></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn-back-step" onclick="goToStep(2)">← Back</button>
+        <button class="btn-next" onclick="goToStep(4)">Continue →</button>
+      </div>
+    </div>
+
+    <!-- STEP 4: DETAILS -->
+    <div class="panel" id="panel-4">
+      <div class="step-header">
+        <p class="tag">Step 4 of 4</p>
+        <h2>Your <em>Details</em></h2>
+      </div>
+      <div class="form-grid">
+        <div class="form-field"><label>First Name *</label><input type="text" id="f-first" placeholder="Jane"/></div>
+        <div class="form-field"><label>Last Name *</label><input type="text" id="f-last" placeholder="Doe"/></div>
+        <div class="form-field"><label>Email *</label><input type="email" id="f-email" placeholder="jane@email.com"/></div>
+        <div class="form-field"><label>Phone *</label><input type="tel" id="f-phone" placeholder="(623) 000-0000"/></div>
+        <div class="form-field form-full"><label>Special Requests / Notes</label><textarea id="f-notes" placeholder="Any allergies, special requests, or details about your hair goals..."></textarea></div>
+        <div class="form-field form-full" style="background:rgba(129,11,56,0.05);padding:1rem;border-left:3px solid var(--berry)">
+          <p style="font-size:0.82rem;color:#666;font-weight:300;line-height:1.6">
+            By booking, you agree to our <strong style="color:var(--burgundy)">48-hour cancellation policy</strong>. Late cancellations may incur a fee. A confirmation will be sent to your email.
+          </p>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn-back-step" onclick="goToStep(3)">← Back</button>
+        <button class="btn-next" onclick="confirmBooking()">Confirm Booking ✓</button>
+      </div>
+    </div>
+
+    <!-- CONFIRMATION -->
+    <div class="panel" id="panel-confirm">
+      <div class="confirmation">
+        <div class="confirm-icon">✓</div>
+        <h2>You're <em>Booked!</em></h2>
+        <p>Your appointment request has been received. We'll send a confirmation to your email shortly. We can't wait to see you!</p>
+        <div class="confirm-card" id="confirmCard"></div>
+        <a href="index.html" style="display:inline-block;background:var(--berry);color:var(--cream);padding:14px 32px;font-size:0.8rem;letter-spacing:0.18em;text-transform:uppercase;text-decoration:none;border:1px solid var(--berry)">← Back to Website</a>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+const state = { service: '', price: 0, stylist: '', date: '', time: '', step: 1 };
+let calYear, calMonth;
+
+function selectService(el) {
+  document.querySelectorAll('.service-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  state.service = el.dataset.service;
+  state.price = parseInt(el.dataset.price);
+  document.getElementById('sv-service').textContent = state.service;
+  updateSummary();
+}
+
+function selectStylist(el) {
+  document.querySelectorAll('.stylist-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  state.stylist = el.dataset.stylist;
+  document.getElementById('sv-stylist').textContent = state.stylist;
+  updateSummary();
+}
+
+function goToStep(n) {
+  if (n === 2 && !state.service) { alert('Please select a service to continue.'); return; }
+  if (n === 3 && !state.stylist) { alert('Please select a stylist to continue.'); return; }
+  if (n === 4 && (!state.date || !state.time)) { alert('Please select a date and time.'); return; }
+
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.getElementById(`panel-${n}`).classList.add('active');
+  state.step = n;
+  updateStepIndicators();
+  if (n === 3) initCalendar();
+}
+
+function updateStepIndicators() {
+  for (let i = 1; i <= 4; i++) {
+    const el = document.getElementById(`step-ind-${i}`);
+    el.classList.remove('active', 'done');
+    if (i < state.step) el.classList.add('done');
+    if (i === state.step) el.classList.add('active');
+  }
+}
+
+function updateSummary() {
+  const box = document.getElementById('summaryBox');
+  box.style.display = 'block';
+  document.getElementById('sum-service').textContent = state.service || '—';
+  document.getElementById('sum-stylist').textContent = state.stylist || '—';
+  document.getElementById('sum-date').textContent = state.date || '—';
+  document.getElementById('sum-time').textContent = state.time || '—';
+  document.getElementById('sum-price').textContent = state.price ? `From $${state.price}` : '—';
+}
+
+// CALENDAR
+function initCalendar() {
+  const now = new Date();
+  if (!calYear) { calYear = now.getFullYear(); calMonth = now.getMonth(); }
+  renderCalendar();
+}
+
+function changeMonth(dir) {
+  calMonth += dir;
+  if (calMonth > 11) { calMonth = 0; calYear++; }
+  if (calMonth < 0) { calMonth = 11; calYear--; }
+  renderCalendar();
+}
+
+function renderCalendar() {
+  const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  document.getElementById('calMonthLabel').textContent = `${months[calMonth]} ${calYear}`;
+
+  const grid = document.getElementById('calGrid');
+  grid.innerHTML = '';
+  ['SUN','MON','TUE','WED','THU','FRI','SAT'].forEach(d => {
+    const h = document.createElement('div'); h.className = 'cal-header'; h.textContent = d;
+    grid.appendChild(h);
+  });
+
+  const firstDay = new Date(calYear, calMonth, 1).getDay();
+  const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+  const today = new Date(); today.setHours(0,0,0,0);
+  const closedDays = [0, 1]; // Sun, Mon
+
+  for (let i = 0; i < firstDay; i++) {
+    const e = document.createElement('div'); e.className = 'cal-day empty'; grid.appendChild(e);
+  }
+
+  for (let d = 1; d <= daysInMonth; d++) {
+    const el = document.createElement('div');
+    el.className = 'cal-day';
+    el.textContent = d;
+    const thisDate = new Date(calYear, calMonth, d);
+    const dateStr = thisDate.toLocaleDateString('en-US', {month:'short', day:'numeric', year:'numeric'});
+
+    if (thisDate < today) {
+      el.classList.add('past');
+    } else if (closedDays.includes(thisDate.getDay())) {
+      el.classList.add('disabled');
+    } else {
+      if (thisDate.toDateString() === today.toDateString()) el.classList.add('today');
+      if (state.date === dateStr) el.classList.add('selected');
+      el.onclick = () => selectDate(el, dateStr);
+    }
+    grid.appendChild(el);
+  }
+}
+
+function selectDate(el, dateStr) {
+  document.querySelectorAll('.cal-day').forEach(d => d.classList.remove('selected'));
+  el.classList.add('selected');
+  state.date = dateStr;
+  document.getElementById('sv-datetime').textContent = dateStr;
+  document.getElementById('timeSection').style.display = 'block';
+  renderTimeSlots();
+  updateSummary();
+}
+
+function renderTimeSlots() {
+  const slots = document.getElementById('timeSlots');
+  slots.innerHTML = '';
+  const morningSlots = ['9:00 AM','9:30 AM','10:00 AM','10:30 AM','11:00 AM','11:30 AM'];
+  const afterSlots = ['12:00 PM','12:30 PM','1:00 PM','1:30 PM','2:00 PM','2:30 PM','3:00 PM','3:30 PM','4:00 PM','4:30 PM','5:00 PM','5:30 PM'];
+  const takenSlots = ['10:00 AM','1:00 PM','2:00 PM'];
+
+  const ml = document.createElement('div'); ml.className = 'time-section-label'; ml.textContent = 'Morning'; slots.appendChild(ml);
+  morningSlots.forEach(t => addSlot(t, takenSlots, slots));
+
+  const al = document.createElement('div'); al.className = 'time-section-label'; al.textContent = 'Afternoon'; slots.appendChild(al);
+  afterSlots.forEach(t => addSlot(t, takenSlots, slots));
+}
+
+function addSlot(time, taken, container) {
+  const el = document.createElement('div');
+  el.className = 'time-slot' + (taken.includes(time) ? ' taken' : '');
+  el.textContent = time;
+  if (!taken.includes(time)) {
+    el.onclick = () => {
+      document.querySelectorAll('.time-slot').forEach(s => s.classList.remove('selected'));
+      el.classList.add('selected');
+      state.time = time;
+      document.getElementById('sv-datetime').textContent = `${state.date} at ${time}`;
+      updateSummary();
+    };
+  }
+  container.appendChild(el);
+}
+
+function confirmBooking() {
+  const first = document.getElementById('f-first').value.trim();
+  const last = document.getElementById('f-last').value.trim();
+  const email = document.getElementById('f-email').value.trim();
+  const phone = document.getElementById('f-phone').value.trim();
+  if (!first || !last || !email || !phone) { alert('Please fill in all required fields.'); return; }
+
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('panel-confirm').classList.add('active');
+
+  document.getElementById('confirmCard').innerHTML = `
+    <div class="confirm-row"><span>Name</span><span>${first} ${last}</span></div>
+    <div class="confirm-row"><span>Service</span><span>${state.service}</span></div>
+    <div class="confirm-row"><span>Stylist</span><span>${state.stylist}</span></div>
+    <div class="confirm-row"><span>Date</span><span>${state.date}</span></div>
+    <div class="confirm-row"><span>Time</span><span>${state.time}</span></div>
+    <div class="confirm-row"><span>Confirmation to</span><span>${email}</span></div>
+    <div class="confirm-row" style="border-top:1px solid var(--sand);margin-top:0.5rem;padding-top:0.8rem">
+      <span>Estimated Total</span><span style="color:var(--berry);font-weight:600">From $${state.price}</span>
+    </div>
+  `;
+
+  for (let i = 1; i <= 4; i++) {
+    const el = document.getElementById(`step-ind-${i}`);
+    el.classList.remove('active');
+    el.classList.add('done');
+  }
+}
+</script>
+</body>
+</html>
